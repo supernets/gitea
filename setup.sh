@@ -44,7 +44,7 @@ sed -i "s|__INTERNAL_TOKEN__|${GITEA_INTERNAL_TOKEN}|g" /opt/container-storage/g
 sed -i "s|__WEBHOOK_ALLOWED_HOST__|${GITEA_WEBHOOK_ALLOWED_HOST}|g" /opt/container-storage/gitea/data/gitea/conf/app.ini
 
 # Run the rootless Gitea container (USER=git satisfies RUN_USER since our UID has no passwd entry in the image)
-docker run -d --restart unless-stopped --name gitea --user $(id -u):$(id -g) -e USER=git --cap-drop ALL --security-opt no-new-privileges --pids-limit 1024 --memory 4g -p 127.0.0.1:3000:3000 -p 2222:2222 -v /opt/container-storage/gitea/data/gitea:/var/lib/gitea -v /opt/container-storage/gitea/data/gitea/conf:/etc/gitea gitea/gitea:latest-rootless
+docker run -d --restart unless-stopped --name gitea --user $(id -u):$(id -g) -e USER=git --cap-drop ALL --security-opt no-new-privileges --pids-limit 1024 --memory 4g -p 127.0.0.1:3000:3000 -p 2222:2222 -v /opt/container-storage/gitea/data/gitea:/var/lib/gitea -v /opt/container-storage/gitea/data/gitea/conf:/etc/gitea:ro gitea/gitea:latest-rootless
 
 # Wait for Gitea to be ready, then create the admin user with a random password if it does not exist
 sleep 5
