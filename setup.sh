@@ -31,6 +31,16 @@ if [ -z "${GITEA_INTERNAL_TOKEN}" ]; then
   fi
 fi
 
+# Generate the OAuth2 JWT secret, Gitea refuses to start without one and can't save its own in the read-only conf dir
+if [ -z "${GITEA_OAUTH2_JWT_SECRET}" ]; then
+  GITEA_OAUTH2_JWT_SECRET=$(docker run --rm gitea/gitea:latest-rootless gitea generate secret JWT_SECRET)
+  if grep -q "GITEA_OAUTH2_JWT_SECRET" .env; then
+    sed -i "s|GITEA_OAUTH2_JWT_SECRET=.*|GITEA_OAUTH2_JWT_SECRET=${GITEA_OAUTH2_JWT_SECRET}|g" .env
+  else
+    echo "GITEA_OAUTH2_JWT_SECRET=${GITEA_OAUTH2_JWT_SECRET}" >> .env
+  fi
+fi
+
 # Create directories for Gitea data
 mkdir -p /opt/container-storage/gitea/data/gitea/conf /opt/container-storage/gitea/data/gitea/custom
 
@@ -41,6 +51,7 @@ cp -r custom/* /opt/container-storage/gitea/data/gitea/custom/
 cp app.ini /opt/container-storage/gitea/data/gitea/conf/app.ini
 sed -i "s|__SECRET_KEY__|${GITEA_SECRET_KEY}|g"         /opt/container-storage/gitea/data/gitea/conf/app.ini
 sed -i "s|__INTERNAL_TOKEN__|${GITEA_INTERNAL_TOKEN}|g" /opt/container-storage/gitea/data/gitea/conf/app.ini
+sed -i "s|__OAUTH2_JWT_SECRET__|${GITEA_OAUTH2_JWT_SECRET}|g" /opt/container-storage/gitea/data/gitea/conf/app.ini
 sed -i "s|__WEBHOOK_ALLOWED_HOST__|${GITEA_WEBHOOK_ALLOWED_HOST}|g" /opt/container-storage/gitea/data/gitea/conf/app.ini
 
 # Run the rootless Gitea container (USER=git satisfies RUN_USER since our UID has no passwd entry in the image)
