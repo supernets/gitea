@@ -1,0 +1,10 @@
+[Unit]
+Description=Pull the latest Gitea image and redeploy if it changed
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=supernets
+ExecStart=/home/supernets/gitea/update.sh
+TimeoutStartSec=30min

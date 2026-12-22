@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly Gitea update
+
+[Timer]
+OnCalendar=Sun 04:15 America/New_York
+Persistent=true
+
+[Install]
+WantedBy=timers.target
